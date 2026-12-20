@@ -26,26 +26,26 @@ giving a mathematical formulation with:
     #states  :   14</code></pre><p>Then, ExaPF can also instantiate a <a href="../../lib/formulations/#ExaPF.NetworkStack"><code>NetworkStack</code></a> object, with the memory required to store the variables of the different scenarios:</p><pre><code class="language-julia hljs">blk_stack = ExaPF.NetworkStack(blk_polar)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">210-elements NetworkStack{Vector{Float64}}</code></pre><p>We can pass the scenarios manually using the function <code>set_params!</code>:</p><pre><code class="language-julia hljs">ploads = rand(nbus, nscen);
 qloads = rand(nbus, nscen);
 ExaPF.set_params!(blk_stack, ploads, qloads)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">90-element Vector{Float64}:
- 0.8160124303561823
- 0.8204388910038284
- 0.6263596987693228
- 0.5738270617026625
- 0.06825754512169657
- 0.24166175313001548
- 0.23867942439519807
- 0.26897506932090376
- 0.49899955686984077
- 0.014240016977222214
+ 0.6881635824905049
+ 0.3689968534460517
+ 0.8132755929893867
+ 0.04823374087245247
+ 0.4641902705045491
+ 0.26794290883138305
+ 0.2612063253539695
+ 0.2625239129329736
+ 0.5488922995489444
+ 0.979751901250892
  ⋮
- 0.703336320954753
- 0.7559984621024418
- 0.9944932452883535
- 0.5227608617966759
- 0.887067390150936
- 0.5596896206685602
- 0.07726846445086821
- 0.18546916834110405
- 0.7787153788025137</code></pre><p>The structure <code>blk_stack</code> stores <span>$N$</span> different realizations for the variables stored in the field <code>input</code> (<code>vmag</code>, <code>vang</code> and <code>pgen</code>). By default, the initial values are set according to the values specified in <code>blk_polar</code> (usually defined when importing the data from the instance file):</p><pre><code class="language-julia hljs">reshape(blk_stack.vmag, nbus, nscen)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">9×10 Matrix{Float64}:
+ 0.5551749951555007
+ 0.7283639352046305
+ 0.34361887930149837
+ 0.1351197729367457
+ 0.5634182615094192
+ 0.09607586530830481
+ 0.004287713183677155
+ 0.7638940359552144
+ 0.580645643927324</code></pre><p>The structure <code>blk_stack</code> stores <span>$N$</span> different realizations for the variables stored in the field <code>input</code> (<code>vmag</code>, <code>vang</code> and <code>pgen</code>). By default, the initial values are set according to the values specified in <code>blk_polar</code> (usually defined when importing the data from the instance file):</p><pre><code class="language-julia hljs">reshape(blk_stack.vmag, nbus, nscen)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">9×10 Matrix{Float64}:
  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
@@ -55,32 +55,32 @@ ExaPF.set_params!(blk_stack, ploads, qloads)</code></pre><pre class="documenter-
  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0</code></pre><p>Only the parameters are varying according to the scenarios we passed as input in the constructor:</p><pre><code class="language-julia hljs">reshape(blk_stack.pload, nbus, nscen)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">9×10 Matrix{Float64}:
- 0.600159  0.969139   0.855213  0.12751    …  0.207862  0.662089   0.0115209
- 0.851188  0.716657   0.15922   0.583303      0.145631  0.0603536  0.438817
- 0.170741  0.65218    0.164179  0.82538       0.412948  0.950389   0.670766
- 0.505471  0.34774    0.502302  0.38552       0.959845  0.10471    0.908804
- 0.624414  0.328552   0.106427  0.0447505     0.592408  0.806843   0.278584
- 0.59933   0.476769   0.229898  0.797258   …  0.729668  0.762433   9.66012e-5
- 0.126038  0.934288   0.159234  0.195125      0.501224  0.588427   0.592149
- 0.371924  0.920083   0.373442  0.426635      0.985066  0.696867   0.140436
- 0.107073  0.0187077  0.34769   0.827352      0.84634   0.960474   0.763948</code></pre><h2 id="Evaluate-expressions-in-block"><a class="docs-heading-anchor" href="#Evaluate-expressions-in-block">Evaluate expressions in block</a><a id="Evaluate-expressions-in-block-1"></a><a class="docs-heading-anchor-permalink" href="#Evaluate-expressions-in-block" title="Permalink"></a></h2><p>ExaPF takes advantage of the block structure when using a <a href="../../lib/formulations/#ExaPF.BlockPolarForm"><code>BlockPolarForm</code></a>.</p><p>As an example, suppose we want to evaluate the power flow balances in block form with a <a href="../../lib/formulations/#ExaPF.PowerFlowBalance"><code>PowerFlowBalance</code></a> expression:</p><pre><code class="language-julia hljs">powerflow = ExaPF.PowerFlowBalance(blk_polar) ∘ ExaPF.Basis(blk_polar);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">ExaPF.ComposedExpressions{ExaPF.Basis{Vector{Int64}, SparseArrays.SparseMatrixCSC{Float64, Int64}}, ExaPF.PowerFlowBalance{Vector{Float64}, SparseArrays.SparseMatrixCSC{Float64, Int64}}}(Basis (AbstractExpression), PowerFlowBalance (AbstractExpression))</code></pre><p>A block evaluation takes as input the <a href="../../lib/formulations/#ExaPF.NetworkStack"><code>NetworkStack</code></a> <code>blk_stack</code> structure:</p><pre><code class="language-julia hljs">m = div(length(powerflow), nscen);
+ 0.661692  0.537392   0.751189    0.335281   …  0.890414   0.276692  0.45519
+ 0.189745  0.391646   0.916727    0.0205574     0.811684   0.394005  0.597542
+ 0.820809  0.968077   0.405271    0.693118      0.41706    0.10885   0.227722
+ 0.391619  0.0851522  0.102023    0.424641      0.0379583  0.993399  0.260094
+ 0.872049  0.676602   0.57174     0.973683      0.855277   0.606517  0.646145
+ 0.705686  0.627958   0.50924     0.305152   …  0.0319146  0.530247  0.567813
+ 0.568444  0.799266   0.287443    0.933953      0.553398   0.623733  0.685129
+ 0.359923  0.937419   0.965901    0.889046      0.307991   0.5816    0.765232
+ 0.108681  0.168521   0.00468743  0.815838      0.512123   0.295585  0.185543</code></pre><h2 id="Evaluate-expressions-in-block"><a class="docs-heading-anchor" href="#Evaluate-expressions-in-block">Evaluate expressions in block</a><a id="Evaluate-expressions-in-block-1"></a><a class="docs-heading-anchor-permalink" href="#Evaluate-expressions-in-block" title="Permalink"></a></h2><p>ExaPF takes advantage of the block structure when using a <a href="../../lib/formulations/#ExaPF.BlockPolarForm"><code>BlockPolarForm</code></a>.</p><p>As an example, suppose we want to evaluate the power flow balances in block form with a <a href="../../lib/formulations/#ExaPF.PowerFlowBalance"><code>PowerFlowBalance</code></a> expression:</p><pre><code class="language-julia hljs">powerflow = ExaPF.PowerFlowBalance(blk_polar) ∘ ExaPF.Basis(blk_polar);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">ExaPF.ComposedExpressions{ExaPF.Basis{Vector{Int64}, SparseArrays.SparseMatrixCSC{Float64, Int64}}, ExaPF.PowerFlowBalance{Vector{Float64}, SparseArrays.SparseMatrixCSC{Float64, Int64}}}(Basis (AbstractExpression), PowerFlowBalance (AbstractExpression))</code></pre><p>A block evaluation takes as input the <a href="../../lib/formulations/#ExaPF.NetworkStack"><code>NetworkStack</code></a> <code>blk_stack</code> structure:</p><pre><code class="language-julia hljs">m = div(length(powerflow), nscen);
 blk_output = zeros(m * nscen);
 powerflow(blk_output, blk_stack); # inplace evaluation
 reshape(blk_output, m, nscen)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">14×10 Matrix{Float64}:
- -0.778812   -0.913343   -1.47078     …  -1.48437    -1.56965    -1.19118
- -0.679259   -0.19782    -0.685821       -0.437052    0.100389   -0.179234
-  0.505471    0.34774     0.502302        0.959845    0.10471     0.908804
-  0.624414    0.328552    0.106427        0.592408    0.806843    0.278584
-  0.59933     0.476769    0.229898        0.729668    0.762433    9.66012e-5
-  0.126038    0.934288    0.159234    …   0.501224    0.588427    0.592149
-  0.371924    0.920083    0.373442        0.985066    0.696867    0.140436
-  0.107073    0.0187077   0.34769         0.84634     0.960474    0.763948
-  0.406827   -0.0622835   0.304528        0.605708    0.123521    0.355761
- -0.189742   -0.149312    0.173165        0.169312    0.330532    0.629067
- -0.0418382   0.449777    0.422949    …   0.271018    0.565146    0.27619
-  0.0596794   0.484392    0.443485       -0.0687915   0.175271   -0.101732
-  0.0414751   0.215886   -0.00679933      0.615878   -0.0298815  -0.0420308
-  0.258       0.50928     0.741057        0.508448    0.0164189   0.537715</code></pre><p>We get <span>$N$</span> different results for the power flow balance equations, depending on which scenario we are on.</p><h2 id="Solve-batch-power-flow-on-the-CPU"><a class="docs-heading-anchor" href="#Solve-batch-power-flow-on-the-CPU">Solve batch power flow on the CPU</a><a id="Solve-batch-power-flow-on-the-CPU-1"></a><a class="docs-heading-anchor-permalink" href="#Solve-batch-power-flow-on-the-CPU" title="Permalink"></a></h2><p>Once the different structures used for block evaluation instantiated, one is able to solve the power flow in block on the CPU using the same function <a href="../../lib/formulations/#ExaPF.nlsolve!"><code>nlsolve!</code></a>. The block Jacobian is evaluated with automatic differentiation using a <code>BatchJacobian</code> structure:</p><pre><code class="language-julia hljs">blk_jx = ExaPF.BatchJacobian(blk_polar, powerflow, State());
+ -1.44026    -1.23835    -0.713273    …  -0.818316   -1.23599   -1.03246
+ -0.0291913   0.118077   -0.444729       -0.43294    -0.74115   -0.622278
+  0.391619    0.0851522   0.102023        0.0379583   0.993399   0.260094
+  0.872049    0.676602    0.57174         0.855277    0.606517   0.646145
+  0.705686    0.627958    0.50924         0.0319146   0.530247   0.567813
+  0.568444    0.799266    0.287443    …   0.553398    0.623733   0.685129
+  0.359923    0.937419    0.965901        0.307991    0.5816     0.765232
+  0.108681    0.168521    0.00468743      0.512123    0.295585   0.185543
+ -0.118766    0.236217    0.333018        0.578874    0.334028  -0.0318802
+  0.20619     0.369929    0.35008        -0.237197   -0.216755   0.305418
+ -0.0155571   0.262665    0.504621    …   0.323897    0.580089  -0.187424
+  0.0822063   0.435822   -0.0269224       0.813468    0.134892  -0.174712
+  0.0350239  -0.0907303   0.160627        0.223627    0.209315   0.536394
+  0.307892    0.524047    0.731527        0.445931    0.499963   0.339646</code></pre><p>We get <span>$N$</span> different results for the power flow balance equations, depending on which scenario we are on.</p><h2 id="Solve-batch-power-flow-on-the-CPU"><a class="docs-heading-anchor" href="#Solve-batch-power-flow-on-the-CPU">Solve batch power flow on the CPU</a><a id="Solve-batch-power-flow-on-the-CPU-1"></a><a class="docs-heading-anchor-permalink" href="#Solve-batch-power-flow-on-the-CPU" title="Permalink"></a></h2><p>Once the different structures used for block evaluation instantiated, one is able to solve the power flow in block on the CPU using the same function <a href="../../lib/formulations/#ExaPF.nlsolve!"><code>nlsolve!</code></a>. The block Jacobian is evaluated with automatic differentiation using a <code>BatchJacobian</code> structure:</p><pre><code class="language-julia hljs">blk_jx = ExaPF.BatchJacobian(blk_polar, powerflow, State());
 blk_jx.J</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">140×140 SparseArrays.SparseMatrixCSC{Float64, Int64} with 820 stored entries:
 ⎡⡱⣮⡲⣞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⎤
 ⎢⣸⢮⣻⣾⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⎥
@@ -128,21 +128,21 @@ ExaPF.jacobian!(blk_jx, blk_stack);</code></pre><pre class="documenter-example-o
     blk_stack;
 )</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Power flow has converged: true
   * #iterations: 4
-  * Time Jacobian (s) ........: 0.0348
+  * Time Jacobian (s) ........: 0.0471
   * Time linear solver (s) ...: 0.0000
      * update (s) ............: 0.0000
      * ldiv (s) ..............: 0.0000
-  * Time total (s) ...........: 0.0350
+  * Time total (s) ...........: 0.0472
 </code></pre><p>At the solution, we get different values for the voltage magnitudes at the PQ nodes:</p><pre><code class="language-julia hljs">reshape(blk_stack.vmag, nbus, nscen)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">9×10 Matrix{Float64}:
  1.0       1.0       1.0       1.0       …  1.0       1.0       1.0
  1.0       1.0       1.0       1.0          1.0       1.0       1.0
  1.0       1.0       1.0       1.0          1.0       1.0       1.0
- 0.975221  0.973956  0.926876  0.969996     0.923825  0.959837  0.932419
- 0.984927  0.966616  0.915989  0.970369     0.911194  0.913454  0.894199
- 0.995289  0.949474  0.951957  0.975584  …  0.955576  0.942393  0.964204
- 0.987888  0.917666  0.930581  0.946847     0.945093  0.945049  0.971227
- 0.988605  0.945336  0.953225  0.974629     0.939288  0.970403  0.975563
- 0.962397  0.931017  0.874252  0.946549     0.885435  0.95184   0.902399</code></pre><h2 id="Solve-batch-power-flow-on-the-GPU"><a class="docs-heading-anchor" href="#Solve-batch-power-flow-on-the-GPU">Solve batch power flow on the GPU</a><a id="Solve-batch-power-flow-on-the-GPU-1"></a><a class="docs-heading-anchor-permalink" href="#Solve-batch-power-flow-on-the-GPU" title="Permalink"></a></h2><p>When the <a href="../../lib/formulations/#ExaPF.BlockPolarForm"><code>BlockPolarForm</code></a> model is instantiated on the GPU, the expressions are evaluated in batch. The syntax to solve the power flow equations is exactly the same as on the CPU, using <code>cuDSS</code> to solve the different linear systems:</p><pre><code class="language-julia hljs">using CUDA
+ 0.980736  0.937878  0.937307  0.955887     0.947081  0.959833  0.974608
+ 0.9525    0.893799  0.907118  0.906042     0.950086  0.964168  0.949983
+ 0.979251  0.939923  0.950554  0.961308  …  0.952671  0.960448  0.98965
+ 0.971259  0.918924  0.9522    0.921002     0.903475  0.951394  0.979251
+ 0.981599  0.950209  0.955315  0.941432     0.941421  0.962825  0.966378
+ 0.961382  0.904444  0.895252  0.954425     0.910626  0.925995  0.949538</code></pre><h2 id="Solve-batch-power-flow-on-the-GPU"><a class="docs-heading-anchor" href="#Solve-batch-power-flow-on-the-GPU">Solve batch power flow on the GPU</a><a id="Solve-batch-power-flow-on-the-GPU-1"></a><a class="docs-heading-anchor-permalink" href="#Solve-batch-power-flow-on-the-GPU" title="Permalink"></a></h2><p>When the <a href="../../lib/formulations/#ExaPF.BlockPolarForm"><code>BlockPolarForm</code></a> model is instantiated on the GPU, the expressions are evaluated in batch. The syntax to solve the power flow equations is exactly the same as on the CPU, using <code>cuDSS</code> to solve the different linear systems:</p><pre><code class="language-julia hljs">using CUDA
 using CUDSS
 
 polar_gpu = ExaPF.load_polar(&quot;case9.m&quot;, CUDABackend());
@@ -159,9 +159,9 @@ conv = ExaPF.nlsolve!(
     blk_stack_gpu
 )</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Power flow has converged: true
   * #iterations: 4
-  * Time Jacobian (s) ........: 0.0008
-  * Time linear solver (s) ...: 0.0353
-     * update (s) ............: 0.0274
-     * ldiv (s) ..............: 0.0080
-  * Time total (s) ...........: 0.6550
-</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../direct_solver/">« Power flow: direct solver</a><a class="docs-footer-nextpage" href="../../man/powersystem/">PowerSystem »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 13 December 2026 06:51">Sunday 13 December 2026</span>. Using Julia version 1.10.14.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+  * Time Jacobian (s) ........: 0.0088
+  * Time linear solver (s) ...: 0.0360
+     * update (s) ............: 0.0204
+     * ldiv (s) ..............: 0.0156
+  * Time total (s) ...........: 0.7069
+</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../direct_solver/">« Power flow: direct solver</a><a class="docs-footer-nextpage" href="../../man/powersystem/">PowerSystem »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 19 December 2026 22:32">Saturday 19 December 2026</span>. Using Julia version 1.10.14.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
